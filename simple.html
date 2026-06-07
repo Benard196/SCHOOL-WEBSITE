@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Management System</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f4f6f9;
+}
+
+header{
+    background:#004080;
+    color:white;
+    text-align:center;
+    padding:20px;
+}
+
+nav{
+    background:#222;
+    padding:10px;
+}
+
+nav ul{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    list-style:none;
+}
+
+nav ul li{
+    margin:10px;
+}
+
+nav ul li a{
+    color:white;
+    text-decoration:none;
+    font-weight:bold;
+}
+
+.container{
+    width:95%;
+    margin:auto;
+    padding:20px;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    margin-bottom:20px;
+    border-radius:10px;
+    box-shadow:0 0 8px rgba(0,0,0,0.1);
+}
+
+h2{
+    margin-bottom:15px;
+}
+
+input, select{
+    width:100%;
+    padding:10px;
+    margin-top:5px;
+    margin-bottom:10px;
+}
+
+button{
+    padding:10px 20px;
+    background:#004080;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0066cc;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+}
+
+table th, table td{
+    border:1px solid #ddd;
+    padding:10px;
+    text-align:left;
+}
+
+table th{
+    background:#004080;
+    color:white;
+}
+
+.stats{
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+}
+
+.stat{
+    flex:1;
+    min-width:200px;
+    background:#004080;
+    color:white;
+    padding:20px;
+    border-radius:10px;
+    text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>School Management System</h1>
+    <p>Students • Teachers • Attendance • Results • Fees</p>
+</header>
+
+<nav>
+<ul>
+<li><a href="#dashboard">Dashboard</a></li>
+<li><a href="#students">Students</a></li>
+<li><a href="#teachers">Teachers</a></li>
+<li><a href="#attendance">Attendance</a></li>
+<li><a href="#results">Results</a></li>
+<li><a href="#fees">Fees</a></li>
+</ul>
+</nav>
+
+<div class="container">
+
+<div class="card" id="dashboard">
+<h2>Dashboard</h2>
+
+<div class="stats">
+<div class="stat">
+<h3 id="studentCount">0</h3>
+<p>Students</p>
+</div>
+
+<div class="stat">
+<h3 id="teacherCount">0</h3>
+<p>Teachers</p>
+</div>
+
+<div class="stat">
+<h3 id="feeCount">0</h3>
+<p>Fee Records</p>
+</div>
+</div>
+</div>
+
+<div class="card" id="students">
+<h2>Student Registration</h2>
+
+<input type="text" id="studentName" placeholder="Student Name">
+<input type="text" id="studentClass" placeholder="Class">
+<input type="text" id="studentPhone" placeholder="Phone Number">
+
+<button onclick="addStudent()">Save Student</button>
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Class</th>
+<th>Phone</th>
+</tr>
+</thead>
+<tbody id="studentTable"></tbody>
+</table>
+</div>
+
+<div class="card" id="teachers">
+<h2>Teacher Management</h2>
+
+<input type="text" id="teacherName" placeholder="Teacher Name">
+<input type="text" id="teacherSubject" placeholder="Subject">
+
+<button onclick="addTeacher()">Save Teacher</button>
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Subject</th>
+</tr>
+</thead>
+<tbody id="teacherTable"></tbody>
+</table>
+</div>
+
+<div class="card" id="attendance">
+<h2>Attendance</h2>
+
+<input type="text" id="attendanceName" placeholder="Student Name">
+
+<select id="attendanceStatus">
+<option>Present</option>
+<option>Absent</option>
+</select>
+
+<button onclick="addAttendance()">Save Attendance</button>
+
+<table>
+<thead>
+<tr>
+<th>Student</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="attendanceTable"></tbody>
+</table>
+</div>
+
+<div class="card" id="results">
+<h2>Exam Results</h2>
+
+<input type="text" id="resultName" placeholder="Student Name">
+<input type="number" id="resultMarks" placeholder="Marks">
+
+<button onclick="addResult()">Save Result</button>
+
+<table>
+<thead>
+<tr>
+<th>Student</th>
+<th>Marks</th>
+</tr>
+</thead>
+<tbody id="resultTable"></tbody>
+</table>
+</div>
+
+<div class="card" id="fees">
+<h2>Fee Management</h2>
+
+<input type="text" id="feeName" placeholder="Student Name">
+<input type="number" id="feeAmount" placeholder="Amount Paid">
+
+<button onclick="addFee()">Save Fee Payment</button>
+
+<table>
+<thead>
+<tr>
+<th>Student</th>
+<th>Amount</th>
+</tr>
+</thead>
+<tbody id="feeTable"></tbody>
+</table>
+</div>
+
+</div>
+
+<script>
+
+let students = JSON.parse(localStorage.getItem("students")) || [];
+let teachers = JSON.parse(localStorage.getItem("teachers")) || [];
+let attendance = JSON.parse(localStorage.getItem("attendance")) || [];
+let results = JSON.parse(localStorage.getItem("results")) || [];
+let fees = JSON.parse(localStorage.getItem("fees")) || [];
+
+function saveData(){
+localStorage.setItem("students", JSON.stringify(students));
+localStorage.setItem("teachers", JSON.stringify(teachers));
+localStorage.setItem("attendance", JSON.stringify(attendance));
+localStorage.setItem("results", JSON.stringify(results));
+localStorage.setItem("fees", JSON.stringify(fees));
+updateDashboard();
+}
+
+function updateDashboard(){
+document.getElementById("studentCount").innerText = students.length;
+document.getElementById("teacherCount").innerText = teachers.length;
+document.getElementById("feeCount").innerText = fees.length;
+}
+
+function addStudent(){
+let name=document.getElementById("studentName").value;
+let cls=document.getElementById("studentClass").value;
+let phone=document.getElementById("studentPhone").value;
+
+students.push({name,cls,phone});
+saveData();
+renderStudents();
+}
+
+function renderStudents(){
+let table=document.getElementById("studentTable");
+table.innerHTML="";
+students.forEach(s=>{
+table.innerHTML += `<tr><td>${s.name}</td><td>${s.cls}</td><td>${s.phone}</td></tr>`;
+});
+}
+
+function addTeacher(){
+let name=document.getElementById("teacherName").value;
+let subject=document.getElementById("teacherSubject").value;
+
+teachers.push({name,subject});
+saveData();
+renderTeachers();
+}
+
+function renderTeachers(){
+let table=document.getElementById("teacherTable");
+table.innerHTML="";
+teachers.forEach(t=>{
+table.innerHTML += `<tr><td>${t.name}</td><td>${t.subject}</td></tr>`;
+});
+}
+
+function addAttendance(){
+let name=document.getElementById("attendanceName").value;
+let status=document.getElementById("attendanceStatus").value;
+
+attendance.push({name,status});
+saveData();
+renderAttendance();
+}
+
+function renderAttendance(){
+let table=document.getElementById("attendanceTable");
+table.innerHTML="";
+attendance.forEach(a=>{
+table.innerHTML += `<tr><td>${a.name}</td><td>${a.status}</td></tr>`;
+});
+}
+
+function addResult(){
+let name=document.getElementById("resultName").value;
+let marks=document.getElementById("resultMarks").value;
+
+results.push({name,marks});
+saveData();
+renderResults();
+}
+
+function renderResults(){
+let table=document.getElementById("resultTable");
+table.innerHTML="";
+results.forEach(r=>{
+table.innerHTML += `<tr><td>${r.name}</td><td>${r.marks}</td></tr>`;
+});
+}
+
+function addFee(){
+let name=document.getElementById("feeName").value;
+let amount=document.getElementById("feeAmount").value;
+
+fees.push({name,amount});
+saveData();
+renderFees();
+}
+
+function renderFees(){
+let table=document.getElementById("feeTable");
+table.innerHTML="";
+fees.forEach(f=>{
+table.innerHTML += `<tr><td>${f.name}</td><td>${f.amount}</td></tr>`;
+});
+}
+
+renderStudents();
+renderTeachers();
+renderAttendance();
+renderResults();
+renderFees();
+updateDashboard();
+
+</script>
+
+</body>
+</html>
